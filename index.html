@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Autonomy Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Solar Autonomy Calculator</h1>
+    <div class="mode-select">
+      <label><input type="radio" name="mode" value="sizing" checked />Sizing Mode</label>
+      <label><input type="radio" name="mode" value="autonomy" />Autonomy Mode</label>
+    </div>
+    <form id="input-form" onsubmit="return false">
+      <!-- Luminaire specification -->
+      <section class="section">
+        <h2>Luminaire &amp; Operation <span class="help-icon" title="Enter the luminaire's rated power (in watts) and the total number of hours the light operates per night. Choose the system voltage of your installation (typically 12 V or 24 V).">?</span></h2>
+        <div class="field">
+          <label for="luminairePower">Luminaire power (W)</label>
+          <input type="number" id="luminairePower" min="0" step="0.1" value="20" />
+        </div>
+        <div class="field">
+          <label for="operatingHours">Operating hours per day (h)</label>
+          <input type="number" id="operatingHours" min="0" step="0.1" value="11" />
+        </div>
+        <div class="field">
+          <label for="systemVoltage">System voltage (V)</label>
+          <select id="systemVoltage">
+            <option value="12">12 V</option>
+            <option value="24">24 V</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Motion sensing -->
+      <section class="section">
+        <h2>Motion Sensing <span class="help-icon" title="Specify the percentage brightness during standby/dim mode. Provide how many times the motion sensor is triggered each night and how many seconds the light stays at full brightness for each trigger. The calculator uses these values to compute actual energy consumption.">?</span></h2>
+        <div class="field">
+          <label for="dimPercentage">Dim brightness (%)</label>
+          <input type="number" id="dimPercentage" min="0" max="100" step="1" value="30" />
+        </div>
+        <div class="field">
+          <label for="motionTriggers">Motion triggers per night</label>
+          <input type="number" id="motionTriggers" min="0" step="1" value="100" />
+        </div>
+        <div class="field">
+          <label for="fullBrightnessDuration">Full brightness duration (s)</label>
+          <input type="number" id="fullBrightnessDuration" min="0" step="1" value="30" />
+        </div>
+      </section>
+
+      <!-- Location and sun hours -->
+      <section class="section">
+        <h2>Location &amp; Sun Hours <span class="help-icon" title="Provide the installation site's latitude and longitude to fetch sun hours from the Bureau of Meteorology. Alternatively, enter the available sun hours directly if known.">?</span></h2>
+        <div class="field">
+          <label for="latitude">Latitude (°)</label>
+          <input type="number" id="latitude" min="-90" max="90" step="0.0001" value="-37.8136" />
+        </div>
+        <div class="field">
+          <label for="longitude">Longitude (°)</label>
+          <input type="number" id="longitude" min="-180" max="180" step="0.0001" value="144.9631" />
+        </div>
+        <div class="field">
+          <label for="sunHours">Available sun hours (h)</label>
+          <input type="number" id="sunHours" min="0" step="0.1" value="4" />
+        </div>
+        <button type="button" id="fetchSunHours" class="secondary-button">Fetch from BOM</button>
+        <div id="sunHoursStatus" class="status"></div>
+      </section>
+
+      <!-- Loss factors -->
+      <section class="section">
+        <h2>Loss Factors <span class="help-icon" title="These factors account for solar panel degradation (over years) and system losses due to wiring, temperature, dust, and mismatch. Use the default values or adjust if you have measured data.">?</span></h2>
+        <div class="field">
+          <label for="panelDegradation">Panel degradation (%)</label>
+          <input type="number" id="panelDegradation" min="0" max="100" step="1" value="20" />
+        </div>
+        <div class="field">
+          <label for="systemLosses">System losses (%)</label>
+          <input type="number" id="systemLosses" min="0" max="100" step="1" value="14" />
+        </div>
+      </section>
+
+      <!-- Sizing mode specific -->
+      <section class="section sizing-only">
+        <h2>Battery &amp; Autonomy <span class="help-icon" title="Set the desired number of backup nights (autonomy). Lithium batteries typically provide 3 nights; GEL/AGM may require 5–10 nights in colder climates. This will determine the battery capacity.">?</span></h2>
+        <div class="field">
+          <label for="autonomyDays">Autonomy days (nights)</label>
+          <input type="number" id="autonomyDays" min="1" step="1" value="3" />
+        </div>
+        <div class="field">
+          <label for="batteryType">Battery type</label>
+          <select id="batteryType">
+            <option value="lithium">Lithium</option>
+            <option value="gel">GEL/AGM</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Autonomy mode specific -->
+      <section class="section autonomy-only" style="display: none;">
+        <h2>Provided Components <span class="help-icon" title="Enter your solar panel’s rated wattage and battery capacity (in watt‑hours). The calculator will compute how many nights of autonomy this configuration provides.">?</span></h2>
+        <div class="field">
+          <label for="providedSolarPanelWatts">Solar panel power (W)</label>
+          <input type="number" id="providedSolarPanelWatts" min="0" step="1" value="90" />
+        </div>
+        <div class="field">
+          <label for="providedBatteryWh">Battery capacity (Wh)</label>
+          <input type="number" id="providedBatteryWh" min="0" step="1" value="308" />
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="calculateButton" class="primary-button">Calculate</button>
+      </div>
+    </form>
+    <div id="results" class="results"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
